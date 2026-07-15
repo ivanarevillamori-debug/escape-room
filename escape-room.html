@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Raíces del Perú · Escape Room</title>
+<style>
+  :root{
+    --noche: #121D2E;
+    --oro: #D4A017;
+    --barro: #B5482C;
+    --verde: #5C7A5C;
+    --arena: #EFE6D8;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: var(--noche);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(212,160,23,0.10), transparent 45%),
+      radial-gradient(circle at 80% 90%, rgba(181,72,44,0.12), transparent 45%);
+    color: var(--arena);
+    font-family:'Georgia','Iowan Old Style',serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .contenedor{
+    width:100%;
+    max-width: 680px;
+    background: linear-gradient(180deg,#1B2A41,#121D2E);
+    border-radius:18px;
+    border:1px solid rgba(212,160,23,0.3);
+    box-shadow:0 20px 70px rgba(0,0,0,0.6);
+    overflow:hidden;
+  }
+
+  header{
+    padding:24px 30px 14px;
+    text-align:center;
+    border-bottom:1px solid rgba(212,160,23,0.2);
+  }
+  .eyebrow{
+    font-family:'Trebuchet MS',sans-serif;
+    letter-spacing:3px;
+    font-size:11px;
+    text-transform:uppercase;
+    color:var(--oro);
+    opacity:.85;
+  }
+  h1{ font-size:25px; margin-top:6px; }
+
+  .barra-superior{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:13px;
+    margin-top:14px;
+  }
+  #temporizador{
+    font-weight:800;
+    font-size:18px;
+    letter-spacing:1px;
+    color: var(--oro);
+    font-family:'Trebuchet MS',sans-serif;
+  }
+  #temporizador.urgente{ color: var(--barro); }
+  .sala-actual{
+    color:#B7AD98;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-size:11px;
+  }
+
+  .franja{ height:6px; display:flex; }
+  .franja span{ flex:1; }
+  .franja .c{ background:var(--barro); }
+  .franja .s{ background:var(--oro); }
+  .franja .sel{ background:var(--verde); }
+
+  main{ padding:28px 30px 32px; }
+
+  #intro{ text-align:center; }
+  #intro p{
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:14px;
+    color:#D9CFBB;
+    line-height:1.65;
+    margin: 14px 0 26px;
+  }
+  #intro .icono-grande{ font-size:46px; }
+  #empezar{
+    width:100%;
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    padding:15px;
+    border-radius:10px;
+    border:none;
+    background: var(--oro);
+    color:var(--noche);
+    cursor:pointer;
+  }
+
+  #juego{ display:none; }
+
+  .sala-titulo{
+    font-size:22px;
+    margin-bottom:10px;
+  }
+  .sala-narrativa{
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:13.5px;
+    color:#D9CFBB;
+    line-height:1.6;
+    margin-bottom:16px;
+  }
+  .sala-acertijo{
+    background: rgba(212,160,23,0.08);
+    border-left: 4px solid var(--oro);
+    border-radius:8px;
+    padding:16px 18px;
+    margin-bottom:18px;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:13.5px;
+    line-height:1.6;
+  }
+
+  .fila-respuesta{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  #campo-respuesta{
+    flex:1;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:15px;
+    padding:12px 14px;
+    border-radius:8px;
+    border:1.5px solid rgba(212,160,23,0.35);
+    background: rgba(255,255,255,0.04);
+    color: var(--arena);
+  }
+  #campo-respuesta:focus{ outline:none; border-color:var(--oro); }
+  #comprobar{
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    padding:12px 18px;
+    border-radius:8px;
+    border:none;
+    background: var(--oro);
+    color:var(--noche);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+
+  #mensaje{
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:13px;
+    padding:10px 14px;
+    border-radius:8px;
+    margin-bottom:12px;
+    display:none;
+  }
+  #mensaje.error{ display:block; background: rgba(181,72,44,0.2); color:#F3C9BC; }
+  #mensaje.exito{ display:block; background: rgba(92,122,92,0.25); color:#CFE3CF; }
+
+  .fila-pista{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:6px;
+  }
+  #btn-pista{
+    background:none;
+    border:none;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:12px;
+    color:#B7AD98;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  #texto-pista{
+    display:none;
+    font-family:'Trebuchet MS',sans-serif;
+    font-size:12.5px;
+    color:#B7AD98;
+    font-style:italic;
+    margin-top:8px;
+  }
+  #texto-pista.visible{ display:block; }
+
+  #continuar-sala{
+    display:none;
+    width:100%;
+    margin-top:16px;
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    padding:14px;
+    border-radius:10px;
+    border:none;
+    background: var(--verde);
+    color:#fff;
+    cursor:pointer;
+  }
+
+  #exito-final, #fracaso-final{ display:none; text-align:center; }
+  #exito-final .icono, #fracaso-final .icono{ font-size:50px; margin-bottom:10px; }
+  #exito-final h2, #fracaso-final h2{ font-size:23px; margin-bottom:10px; }
+  #exito-final p, #fracaso-final p{
+    font-family:'Trebuchet MS',sans-serif;
+    color:#D9CFBB;
+    font-size:14px;
+    margin-bottom:24px;
+  }
+  .btn-reiniciar{
+    width:100%;
+    font-family:'Trebuchet MS',sans-serif;
+    font-weight:700;
+    padding:14px;
+    border-radius:10px;
+    border:2px solid var(--oro);
+    background:transparent;
+    color:var(--oro);
+    cursor:pointer;
+  }
+  .btn-reiniciar:hover{ background:var(--oro); color:var(--noche); }
+
+  @media (max-width:520px){
+    main{ padding:22px 18px 26px; }
+    header{ padding:20px 20px 12px; }
+    h1{ font-size:20px; }
+    .fila-respuesta{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+  <header>
+    <div class="eyebrow">Raíces del Perú</div>
+    <h1>🔒 Escape Room: Cámara del Templo del Sol</h1>
+    <div class="barra-superior">
+      <span class="sala-actual" id="sala-actual">Antes de empezar</span>
+      <span id="temporizador">08:00</span>
+    </div>
+  </header>
+  <div class="franja"><span class="c"></span><span class="s"></span><span class="sel"></span></div>
+
+  <main>
+    <div id="intro">
+      <div class="icono-grande">🏛️</div>
+      <p>Quedaste atrapado en una cámara subterránea inspirada en el <strong>Coricancha</strong>, el Templo del Sol inca. Los sacerdotes astrónomos dejaron tres acertijos antes de la puerta final. Resuélvelos antes de que se acabe el tiempo y podrás salir.</p>
+      <button id="empezar">Entrar a la cámara</button>
+    </div>
+
+    <div id="juego">
+      <h2 class="sala-titulo" id="sala-titulo"></h2>
+      <div class="sala-narrativa" id="sala-narrativa"></div>
+      <div class="sala-acertijo" id="sala-acertijo"></div>
+
+      <div id="mensaje"></div>
+
+      <div class="fila-respuesta">
+        <input type="text" id="campo-respuesta" placeholder="Escribe tu respuesta...">
+        <button id="comprobar">Comprobar</button>
+      </div>
+
+      <div class="fila-pista">
+        <button id="btn-pista">💡 Pedir una pista</button>
+      </div>
+      <div id="texto-pista"></div>
+
+      <button id="continuar-sala">Continuar a la siguiente sala →</button>
+    </div>
+
+    <div id="exito-final">
+      <div class="icono">🌞</div>
+      <h2>¡Escapaste de la cámara!</h2>
+      <p id="texto-exito"></p>
+      <button class="btn-reiniciar" id="reiniciar-exito">Volver a intentarlo</button>
+    </div>
+
+    <div id="fracaso-final">
+      <div class="icono">⏳</div>
+      <h2>Se acabó el tiempo...</h2>
+      <p>La cámara se selló antes de que pudieras resolver todos los acertijos. Inténtalo de nuevo.</p>
+      <button class="btn-reiniciar" id="reiniciar-fracaso">Intentar de nuevo</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const salas = [
+  {
+    titulo: "Sala 1 · El Quipu Sagrado",
+    narrativa: "En la pared cuelga un quipu, el antiguo sistema de cuerdas y nudos usado por los incas para registrar números. Los sacerdotes lo dejaron como primera prueba.",
+    acertijo: "El quipu tiene tres cuerdas: la <b>roja</b> tiene 5 nudos, la <b>dorada</b> tiene 3 nudos y la <b>blanca</b> tiene 9 nudos. Escribe la suma total de nudos como código.",
+    respuestas: ["17"],
+    pista: "Solo tienes que sumar los tres números de nudos: 5 + 3 + 9."
+  },
+  {
+    titulo: "Sala 2 · La Chakana de los Cuatro Suyos",
+    narrativa: "Tallada en la piedra aparece una chakana, la cruz andina de cuatro puntas. Cada punta representaba una región del Tahuantinsuyo, el imperio de las cuatro partes.",
+    acertijo: "Esta región se extendía hacia la selva amazónica, al noreste del Cusco. ¿Cómo se llamaba este suyo?",
+    respuestas: ["antisuyu", "antisuyo"],
+    pista: "Su nombre empieza con 'Anti-', relacionado con los Andes orientales y la selva."
+  },
+  {
+    titulo: "Sala 3 · El Reloj Solar",
+    narrativa: "Frente a ti hay una roca tallada como un Intihuatana, un observatorio solar usado para marcar las estaciones del año.",
+    acertijo: "Cada año, los incas celebraban al Sol en la fiesta del Inti Raymi, coincidiendo con el solsticio de invierno en el hemisferio sur. ¿En qué mes se celebra el Inti Raymi?",
+    respuestas: ["junio"],
+    pista: "Es el mes en que ocurre el solsticio de invierno en el hemisferio sur, y también se celebra hoy en el Cusco."
+  },
+  {
+    titulo: "Sala Final · La Puerta de Salida",
+    narrativa: "Frente a la salida hay una cerradura con tres símbolos. Debes combinar lo que aprendiste en las salas anteriores para formar el código final.",
+    acertijo: "Escribe, sin espacios: el número del quipu (Sala 1) + la primera letra del suyo (Sala 2) + la primera letra del mes (Sala 3). Ejemplo de formato: 00XX",
+    respuestas: ["17aj"],
+    pista: "El código es: 17 (del quipu) + A (de Antisuyu) + J (de junio) → 17AJ"
+  }
+];
+
+let salaActual = 0;
+let tiempoRestante = 480; // 8 minutos
+let temporizadorId = null;
+
+const intro = document.getElementById('intro');
+const juego = document.getElementById('juego');
+const exitoFinal = document.getElementById('exito-final');
+const fracasoFinal = document.getElementById('fracaso-final');
+
+const salaActualEl = document.getElementById('sala-actual');
+const temporizadorEl = document.getElementById('temporizador');
+const salaTitulo = document.getElementById('sala-titulo');
+const salaNarrativa = document.getElementById('sala-narrativa');
+const salaAcertijo = document.getElementById('sala-acertijo');
+const campoRespuesta = document.getElementById('campo-respuesta');
+const comprobarBtn = document.getElementById('comprobar');
+const mensajeDiv = document.getElementById('mensaje');
+const btnPista = document.getElementById('btn-pista');
+const textoPista = document.getElementById('texto-pista');
+const continuarBtn = document.getElementById('continuar-sala');
+
+document.getElementById('empezar').addEventListener('click', iniciarJuego);
+document.getElementById('reiniciar-exito').addEventListener('click', reiniciarTodo);
+document.getElementById('reiniciar-fracaso').addEventListener('click', reiniciarTodo);
+
+function iniciarJuego(){
+  intro.style.display='none';
+  juego.style.display='block';
+  salaActual = 0;
+  tiempoRestante = 480;
+  iniciarTemporizador();
+  mostrarSala();
+}
+
+function iniciarTemporizador(){
+  clearInterval(temporizadorId);
+  actualizarTemporizador();
+  temporizadorId = setInterval(()=>{
+    tiempoRestante--;
+    actualizarTemporizador();
+    if(tiempoRestante <= 0){
+      clearInterval(temporizadorId);
+      mostrarFracaso();
+    }
+  }, 1000);
+}
+
+function actualizarTemporizador(){
+  const m = Math.floor(tiempoRestante/60).toString().padStart(2,'0');
+  const s = (tiempoRestante%60).toString().padStart(2,'0');
+  temporizadorEl.textContent = `${m}:${s}`;
+  temporizadorEl.classList.toggle('urgente', tiempoRestante <= 60);
+}
+
+function mostrarSala(){
+  const s = salas[salaActual];
+  salaActualEl.textContent = `Sala ${salaActual+1} de ${salas.length}`;
+  salaTitulo.textContent = s.titulo;
+  salaNarrativa.textContent = s.narrativa;
+  salaAcertijo.innerHTML = s.acertijo;
+  campoRespuesta.value='';
+  campoRespuesta.disabled=false;
+  comprobarBtn.disabled=false;
+  mensajeDiv.className='';
+  mensajeDiv.style.display='none';
+  textoPista.className='';
+  textoPista.textContent='';
+  continuarBtn.style.display='none';
+  campoRespuesta.focus();
+}
+
+function normalizar(txt){
+  return txt.trim().toLowerCase().replace(/\s+/g,'');
+}
+
+comprobarBtn.addEventListener('click', comprobarRespuesta);
+campoRespuesta.addEventListener('keydown', (e)=>{ if(e.key==='Enter') comprobarRespuesta(); });
+
+function comprobarRespuesta(){
+  const s = salas[salaActual];
+  const val = normalizar(campoRespuesta.value);
+  const correcto = s.respuestas.some(r=> normalizar(r) === val);
+
+  if(correcto){
+    mensajeDiv.textContent = '✅ ¡Correcto! El mecanismo se desbloquea...';
+    mensajeDiv.className = 'exito';
+    campoRespuesta.disabled = true;
+    comprobarBtn.disabled = true;
+
+    if(salaActual === salas.length-1){
+      setTimeout(mostrarExito, 900);
+    } else {
+      continuarBtn.style.display='block';
+    }
+  } else {
+    mensajeDiv.textContent = '❌ No es correcto. Revisa el acertijo o pide una pista.';
+    mensajeDiv.className = 'error';
+  }
+}
+
+btnPista.addEventListener('click', ()=>{
+  textoPista.textContent = '💡 ' + salas[salaActual].pista;
+  textoPista.classList.add('visible');
+});
+
+continuarBtn.addEventListener('click', ()=>{
+  salaActual++;
+  mostrarSala();
+});
+
+function mostrarExito(){
+  clearInterval(temporizadorId);
+  juego.style.display='none';
+  exitoFinal.style.display='block';
+  const usados = 480 - tiempoRestante;
+  const m = Math.floor(usados/60);
+  const s = usados%60;
+  document.getElementById('texto-exito').textContent =
+    `Resolviste los tres acertijos del Templo del Sol y escapaste en ${m} min ${s} seg.`;
+}
+
+function mostrarFracaso(){
+  juego.style.display='none';
+  fracasoFinal.style.display='block';
+}
+
+function reiniciarTodo(){
+  exitoFinal.style.display='none';
+  fracasoFinal.style.display='none';
+  intro.style.display='block';
+}
+</script>
+
+</body>
+</html>
